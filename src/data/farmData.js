@@ -12,32 +12,32 @@ export const HERO_SLIDES = [
     label: "Rabbits",
     src: "/images/hero-rabbits.jpg",
     alt: "Healthy rabbits in clean modern rabbitry cages at K's Farm",
-    width: 1500,
-    height: 2000
+    width: 750,
+    height: 1000
   },
   {
     id: "goats",
     label: "Goats",
     src: "/images/goat-farming.jpg",
     alt: "Healthy brown goat standing on fresh farm forage at K's Farm",
-    width: 1500,
-    height: 2000
+    width: 750,
+    height: 1000
   },
   {
     id: "catfish",
     label: "Catfish",
     src: "/images/catfish-farming.jpg",
     alt: "Live catfish in an aquaculture tank at K's Farm",
-    width: 1500,
-    height: 2000
+    width: 750,
+    height: 1000
   },
   {
     id: "chickens",
     label: "Chickens",
     src: "/images/chicken-farming.jpg",
     alt: "Healthy white broiler chickens in a clean poultry house at K's Farm",
-    width: 810,
-    height: 1080
+    width: 750,
+    height: 1000
   }
 ];
 
@@ -51,8 +51,8 @@ export const LIVESTOCK_CATEGORIES = [
     cta: "Enquire About Available Rabbits",
     src: "/images/breed-stock.jpg",
     alt: "Healthy rabbits in clean modern rabbitry cages at K's Farm",
-    width: 1500,
-    height: 2000
+    width: 750,
+    height: 1000
   },
   {
     id: "goats",
@@ -63,8 +63,8 @@ export const LIVESTOCK_CATEGORIES = [
     cta: "Enquire About Available Goats",
     src: "/images/goat-farming.jpg",
     alt: "Healthy brown goat standing on fresh farm forage at K's Farm",
-    width: 1500,
-    height: 2000
+    width: 750,
+    height: 1000
   },
   {
     id: "fish",
@@ -75,8 +75,8 @@ export const LIVESTOCK_CATEGORIES = [
     cta: "Enquire About Available Catfish",
     src: "/images/catfish-farming.jpg",
     alt: "Live catfish in an aquaculture tank at K's Farm",
-    width: 1500,
-    height: 2000
+    width: 750,
+    height: 1000
   },
   {
     id: "chickens",
@@ -87,8 +87,8 @@ export const LIVESTOCK_CATEGORIES = [
     cta: "Enquire About Available Chickens",
     src: "/images/chicken-farming.jpg",
     alt: "Healthy white broiler chickens in a clean poultry house at K's Farm",
-    width: 810,
-    height: 1080
+    width: 750,
+    height: 1000
   }
 ];
 

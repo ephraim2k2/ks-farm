@@ -77,8 +77,8 @@ export default function Navbar({ activeSection, onNavigate }) {
           <img
             src="/images/logo.png"
             alt="K's Farm — Quality Breeding. Better Farming."
-            width="1536"
-            height="1024"
+            width="600"
+            height="400"
             className="site-logo-img"
           />
         </a>

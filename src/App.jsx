@@ -251,9 +251,10 @@ export default function App() {
               <img
                 src="/images/goat-farming.jpg"
                 alt="Healthy brown goat standing on fresh farm forage at K's Farm"
-                width="1500"
-                height="2000"
+                width="750"
+                height="1000"
                 loading="lazy"
+                decoding="async"
                 className="farm-photo about-photo"
               />
             </div>
