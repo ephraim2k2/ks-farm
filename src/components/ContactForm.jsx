@@ -137,11 +137,15 @@ export default function ContactForm({ selectedInterest, onInterestChange }) {
 
     const data = new FormData(form);
     const name = data.get("full_name");
+    const phone = data.get("phone_number");
     const interest = data.get("interest");
+    const message = data.get("message");
 
-    setStatusMessage(
-      `Thank you, ${name}. Your enquiry regarding "${interest}" is ready — connect this form to your backend or WhatsApp link to receive submissions directly.`
+    const waText = encodeURIComponent(
+      `Hello K's Farm,\nName: ${name}\nPhone: ${phone}\nInterest: ${interest}\nMessage: ${message}`
     );
+
+    setStatusMessage(`https://wa.me/2349015423056?text=${waText}`);
 
     form.reset();
     onInterestChange?.("");
@@ -267,7 +271,11 @@ export default function ContactForm({ selectedInterest, onInterestChange }) {
 
         {statusMessage && (
           <div id="form-status" className="form-status" role="status" aria-live="polite">
-            {statusMessage}
+            Your enquiry is ready.{" "}
+            <a href={statusMessage} target="_blank" rel="noopener noreferrer">
+              Send directly on WhatsApp (+234 901 542 3056)
+            </a>
+            .
           </div>
         )}
       </form>

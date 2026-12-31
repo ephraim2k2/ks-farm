@@ -976,6 +976,16 @@ p:last-child {
   color: var(--ink-primary);
 }
 
+.contact-item dd a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.contact-item dd a:hover {
+  color: var(--green-ink);
+  text-decoration: underline;
+}
+
 .contact-form-card {
   background-color: var(--bg-surface);
   border: 1px solid var(--border-subtle);

@@ -56,8 +56,13 @@ export default function Footer({ onNavigate, onSelectInterest }) {
           <div className="footer-col">
             <h3>Get in Touch</h3>
             <ul className="footer-contact-list">
-              <li><span>Phone:</span> [Phone Number]</li>
-              <li><span>WhatsApp:</span> [WhatsApp Number]</li>
+              <li><span>Phone:</span> <a href="tel:+2349015423056">+234 901 542 3056</a></li>
+              <li>
+                <span>WhatsApp:</span>{" "}
+                <a href="https://wa.me/2349015423056" target="_blank" rel="noopener noreferrer">
+                  +234 901 542 3056
+                </a>
+              </li>
               <li><span>Email:</span> [Email Address]</li>
               <li><span>Location:</span> [Farm Location]</li>
             </ul>

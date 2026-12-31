@@ -417,11 +417,15 @@ export default function App() {
                 <dl className="contact-details">
                   <div className="contact-item">
                     <dt>Phone</dt>
-                    <dd>[Phone Number]</dd>
+                    <dd><a href="tel:+2349015423056">+234 901 542 3056</a></dd>
                   </div>
                   <div className="contact-item">
                     <dt>WhatsApp</dt>
-                    <dd>[WhatsApp Number]</dd>
+                    <dd>
+                      <a href="https://wa.me/2349015423056" target="_blank" rel="noopener noreferrer">
+                        +234 901 542 3056
+                      </a>
+                    </dd>
                   </div>
                   <div className="contact-item">
                     <dt>Email</dt>
@@ -449,9 +453,10 @@ export default function App() {
             <p>Healthy rabbits, goats, catfish and chickens, practical knowledge and meaningful partnerships.</p>
             <a
               className="btn btn-primary btn-on-dark"
-              href="#contact"
+              href="https://wa.me/2349015423056?text=Hello%20K's%20Farm%2C%20I%20would%20like%20to%20enquire%20about%20your%20livestock%20and%20services."
+              target="_blank"
+              rel="noopener noreferrer"
               id="whatsapp-cta"
-              onClick={(e) => handleNavigate(e, "#contact")}
             >
               Contact Us on WhatsApp
             </a>
