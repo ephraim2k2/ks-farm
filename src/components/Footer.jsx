@@ -63,8 +63,6 @@ export default function Footer({ onNavigate, onSelectInterest }) {
                   +234 901 542 3056
                 </a>
               </li>
-              <li><span>Email:</span> [Email Address]</li>
-              <li><span>Location:</span> [Farm Location]</li>
             </ul>
             <a
               className="footer-top-link"

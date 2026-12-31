@@ -427,14 +427,6 @@ export default function App() {
                       </a>
                     </dd>
                   </div>
-                  <div className="contact-item">
-                    <dt>Email</dt>
-                    <dd>[Email Address]</dd>
-                  </div>
-                  <div className="contact-item">
-                    <dt>Location</dt>
-                    <dd>[Farm Location]</dd>
-                  </div>
                 </dl>
               </div>
 
