@@ -8,7 +8,8 @@ export default function ContactForm({ selectedInterest, onInterestChange }) {
   const announcedRef = useRef(new WeakSet());
   const timerRef = useRef(null);
   const announcedFieldRef = useRef(null);
-  const [statusMessage, setStatusMessage] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitState, setSubmitState] = useState(null); // { ok: boolean, text: string, waUrl: string }
 
   useEffect(() => {
     const form = formRef.current;
@@ -124,10 +125,10 @@ export default function ContactForm({ selectedInterest, onInterestChange }) {
     };
   }, []);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     const form = formRef.current;
-    if (!form) return;
+    if (!form || isSubmitting) return;
 
     if (!form.checkValidity()) {
       const firstInvalid = form.querySelector(":invalid");
@@ -144,19 +145,58 @@ export default function ContactForm({ selectedInterest, onInterestChange }) {
     const waText = encodeURIComponent(
       `Hello K's Farm,\nName: ${name}\nPhone: ${phone}\nInterest: ${interest}\nMessage: ${message}`
     );
+    const waUrl = `https://wa.me/2349015423056?text=${waText}`;
 
-    setStatusMessage(`https://wa.me/2349015423056?text=${waText}`);
+    setIsSubmitting(true);
+    setSubmitState(null);
 
-    form.reset();
-    onInterestChange?.("");
-    setTimeout(() => {
-      [...form.elements].forEach((el) => {
-        el.classList.remove("user-invalid-fallback");
-        if (el.matches?.("input, select, textarea")) {
-          el.setAttribute("aria-invalid", "false");
-        }
+    try {
+      const response = await fetch("https://formsubmit.co/ajax/Khalitos250@gmail.com", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json"
+        },
+        body: JSON.stringify({
+          _subject: `New K's Farm Enquiry — ${interest}`,
+          _template: "table",
+          _honey: data.get("_honey") || "",
+          full_name: name,
+          phone_number: phone,
+          interest,
+          message
+        })
       });
-    });
+
+      if (!response.ok) {
+        throw new Error("Submission failed");
+      }
+
+      setSubmitState({
+        ok: true,
+        text: `Thank you, ${name}. Your enquiry has been sent to K's Farm.`,
+        waUrl
+      });
+
+      form.reset();
+      onInterestChange?.("");
+      setTimeout(() => {
+        [...form.elements].forEach((el) => {
+          el.classList.remove("user-invalid-fallback");
+          if (el.matches?.("input, select, textarea")) {
+            el.setAttribute("aria-invalid", "false");
+          }
+        });
+      });
+    } catch {
+      setSubmitState({
+        ok: false,
+        text: "Could not send email right now. Please send your enquiry directly on WhatsApp.",
+        waUrl
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -165,12 +205,22 @@ export default function ContactForm({ selectedInterest, onInterestChange }) {
       <form
         ref={formRef}
         id="contact-form"
-        action="#"
+        action="https://formsubmit.co/Khalitos250@gmail.com"
         method="POST"
         aria-labelledby="contact-heading"
         noValidate
         onSubmit={handleSubmit}
       >
+        <input type="hidden" name="_subject" value="New K's Farm Enquiry" />
+        <input type="hidden" name="_template" value="table" />
+        <input
+          type="text"
+          name="_honey"
+          className="visually-hidden"
+          tabIndex={-1}
+          aria-hidden="true"
+          autoComplete="off"
+        />
         <div className="field">
           <label htmlFor="full-name">
             Full Name <span className="req" aria-hidden="true">*</span>
@@ -265,15 +315,15 @@ export default function ContactForm({ selectedInterest, onInterestChange }) {
           </div>
         </div>
 
-        <button type="submit" className="btn btn-primary btn-full">
-          Send Enquiry
+        <button type="submit" className="btn btn-primary btn-full" disabled={isSubmitting}>
+          {isSubmitting ? "Sending..." : "Send Enquiry"}
         </button>
 
-        {statusMessage && (
+        {submitState && (
           <div id="form-status" className="form-status" role="status" aria-live="polite">
-            Your enquiry is ready.{" "}
-            <a href={statusMessage} target="_blank" rel="noopener noreferrer">
-              Send directly on WhatsApp (+234 901 542 3056)
+            {submitState.text}{" "}
+            <a href={submitState.waUrl} target="_blank" rel="noopener noreferrer">
+              {submitState.ok ? "Also send via WhatsApp" : "Send on WhatsApp (+234 901 542 3056)"}
             </a>
             .
           </div>
