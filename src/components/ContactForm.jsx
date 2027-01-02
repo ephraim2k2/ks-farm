@@ -146,6 +146,8 @@ export default function ContactForm({ selectedInterest, onInterestChange }) {
       `Hello K's Farm,\nName: ${name}\nPhone: ${phone}\nInterest: ${interest}\nMessage: ${message}`
     );
     const waUrl = `https://wa.me/2349015423056?text=${waText}`;
+    const mailSubject = encodeURIComponent(`New K's Farm Enquiry — ${interest}`);
+    const mailUrl = `mailto:Khalitos250@gmail.com?subject=${mailSubject}&body=${waText}`;
 
     setIsSubmitting(true);
     setSubmitState(null);
@@ -168,14 +170,16 @@ export default function ContactForm({ selectedInterest, onInterestChange }) {
         })
       });
 
-      if (!response.ok) {
-        throw new Error("Submission failed");
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok || result.success === "false" || result.success === false) {
+        throw new Error(result.message || "Submission failed");
       }
 
       setSubmitState({
         ok: true,
         text: `Thank you, ${name}. Your enquiry has been sent to K's Farm.`,
-        waUrl
+        waUrl,
+        mailUrl
       });
 
       form.reset();
@@ -191,8 +195,9 @@ export default function ContactForm({ selectedInterest, onInterestChange }) {
     } catch {
       setSubmitState({
         ok: false,
-        text: "Could not send email right now. Please send your enquiry directly on WhatsApp.",
-        waUrl
+        text: `Thank you, ${name}. Choose how you'd like to send your enquiry:`,
+        waUrl,
+        mailUrl
       });
     } finally {
       setIsSubmitting(false);
@@ -323,8 +328,16 @@ export default function ContactForm({ selectedInterest, onInterestChange }) {
           <div id="form-status" className="form-status" role="status" aria-live="polite">
             {submitState.text}{" "}
             <a href={submitState.waUrl} target="_blank" rel="noopener noreferrer">
-              {submitState.ok ? "Also send via WhatsApp" : "Send on WhatsApp (+234 901 542 3056)"}
+              Send on WhatsApp (+234 901 542 3056)
             </a>
+            {!submitState.ok && (
+              <>
+                {" "}or{" "}
+                <a href={submitState.mailUrl}>
+                  Send via Email (Khalitos250@gmail.com)
+                </a>
+              </>
+            )}
             .
           </div>
         )}
