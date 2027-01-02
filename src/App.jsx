@@ -428,6 +428,12 @@ export default function App() {
                       </a>
                     </dd>
                   </div>
+                  <div className="contact-item">
+                    <dt>Email</dt>
+                    <dd>
+                      <a href="mailto:Khalitos250@gmail.com">Khalitos250@gmail.com</a>
+                    </dd>
+                  </div>
                 </dl>
               </div>
 

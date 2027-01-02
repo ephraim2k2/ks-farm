@@ -63,6 +63,10 @@ export default function Footer({ onNavigate, onSelectInterest }) {
                   +234 901 542 3056
                 </a>
               </li>
+              <li>
+                <span>Email:</span>{" "}
+                <a href="mailto:Khalitos250@gmail.com">Khalitos250@gmail.com</a>
+              </li>
             </ul>
             <a
               className="footer-top-link"
