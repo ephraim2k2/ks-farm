@@ -17,6 +17,7 @@ import {
 } from "./data/farmData";
 
 const STORAGE_KEY = "ks_farm_messages";
+const ADMIN_PW_KEY = "ks_farm_admin_pw";
 
 function loadMessages() {
   try {
@@ -80,6 +81,55 @@ export default function App() {
     window.location.hash === "#dashboard" ? "dashboard" : "site"
   );
   const [messages, setMessages] = useState(loadMessages);
+  const [cloudLoading, setCloudLoading] = useState(false);
+  const [isCloudConnected, setIsCloudConnected] = useState(false);
+  const [needsAuth, setNeedsAuth] = useState(false);
+  const [authError, setAuthError] = useState("");
+  const [adminPassword, setAdminPassword] = useState(
+    () => sessionStorage.getItem(ADMIN_PW_KEY) || ""
+  );
+
+  const fetchCloudMessages = async (pw = adminPassword) => {
+    setCloudLoading(true);
+    setAuthError("");
+    try {
+      const res = await fetch("/api/messages", {
+        headers: pw ? { "x-admin-password": pw } : {}
+      });
+      if (res.status === 401) {
+        setIsCloudConnected(true);
+        setNeedsAuth(true);
+        if (pw) setAuthError("Incorrect password. Please try again.");
+        return;
+      }
+      if (!res.ok) {
+        // 503 or 404 when running locally without Vercel DB
+        setIsCloudConnected(false);
+        setNeedsAuth(false);
+        return;
+      }
+      const data = await res.json();
+      setIsCloudConnected(true);
+      setNeedsAuth(false);
+      if (pw) {
+        sessionStorage.setItem(ADMIN_PW_KEY, pw);
+        setAdminPassword(pw);
+      }
+      if (Array.isArray(data.messages)) {
+        setMessages(data.messages);
+      }
+    } catch {
+      setIsCloudConnected(false);
+    } finally {
+      setCloudLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    if (view === "dashboard") {
+      fetchCloudMessages();
+    }
+  }, [view]);
 
   useEffect(() => {
     try {
@@ -223,16 +273,46 @@ export default function App() {
     setMessages((prev) => [newMsg, ...prev]);
   };
 
-  const handleUpdateStatus = (id, status) => {
+  const handleUpdateStatus = async (id, status) => {
     setMessages((prev) => prev.map((m) => (m.id === id ? { ...m, status } : m)));
+    if (isCloudConnected) {
+      await fetch("/api/messages", {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+          ...(adminPassword ? { "x-admin-password": adminPassword } : {})
+        },
+        body: JSON.stringify({ id, status })
+      }).catch(() => {});
+    }
   };
 
-  const handleDeleteMessage = (id) => {
+  const handleDeleteMessage = async (id) => {
     setMessages((prev) => prev.filter((m) => m.id !== id));
+    if (isCloudConnected) {
+      await fetch("/api/messages", {
+        method: "DELETE",
+        headers: {
+          "Content-Type": "application/json",
+          ...(adminPassword ? { "x-admin-password": adminPassword } : {})
+        },
+        body: JSON.stringify({ id })
+      }).catch(() => {});
+    }
   };
 
-  const handleClearAll = () => {
+  const handleClearAll = async () => {
     setMessages([]);
+    if (isCloudConnected) {
+      await fetch("/api/messages", {
+        method: "DELETE",
+        headers: {
+          "Content-Type": "application/json",
+          ...(adminPassword ? { "x-admin-password": adminPassword } : {})
+        },
+        body: JSON.stringify({ all: true })
+      }).catch(() => {});
+    }
   };
 
   const unreadCount = messages.filter((m) => m.status === "new").length;
@@ -259,6 +339,12 @@ export default function App() {
     return (
       <MessagesDashboard
         messages={messages}
+        loading={cloudLoading}
+        needsAuth={needsAuth}
+        authError={authError}
+        isCloudConnected={isCloudConnected}
+        onAuthenticate={(pw) => fetchCloudMessages(pw)}
+        onRefresh={() => fetchCloudMessages()}
         onUpdateStatus={handleUpdateStatus}
         onDeleteMessage={handleDeleteMessage}
         onClearAll={handleClearAll}

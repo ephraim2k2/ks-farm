@@ -16,6 +16,12 @@ function formatWhatsAppReply(msg) {
 
 export default function MessagesDashboard({
   messages,
+  loading = false,
+  needsAuth = false,
+  authError = "",
+  isCloudConnected = false,
+  onAuthenticate,
+  onRefresh,
   onUpdateStatus,
   onDeleteMessage,
   onClearAll,
@@ -23,6 +29,7 @@ export default function MessagesDashboard({
 }) {
   const [filter, setFilter] = useState("all");
   const [query, setQuery] = useState("");
+  const [passwordInput, setPasswordInput] = useState("");
 
   const counts = useMemo(() => {
     return messages.reduce(
@@ -116,15 +123,25 @@ export default function MessagesDashboard({
               </p>
             </div>
             <div className="dashboard-top-buttons">
+              {onRefresh && !needsAuth && (
+                <button
+                  type="button"
+                  className="btn btn-secondary"
+                  onClick={onRefresh}
+                  disabled={loading}
+                >
+                  {loading ? "Refreshing..." : "Refresh"}
+                </button>
+              )}
               <button
                 type="button"
                 className="btn btn-secondary"
                 onClick={exportCsv}
-                disabled={!messages.length}
+                disabled={!messages.length || needsAuth}
               >
                 Export CSV
               </button>
-              {messages.length > 0 && (
+              {messages.length > 0 && !needsAuth && (
                 <button
                   type="button"
                   className="btn btn-danger-outline"
@@ -135,6 +152,34 @@ export default function MessagesDashboard({
               )}
             </div>
           </div>
+
+          {needsAuth ? (
+            <form
+              className="dashboard-auth-card"
+              onSubmit={(e) => {
+                e.preventDefault();
+                onAuthenticate?.(passwordInput);
+              }}
+            >
+              <h2>Admin Sign-In</h2>
+              <p>Enter your dashboard password (`ADMIN_PASSWORD`) to view visitor enquiries.</p>
+              <div className="field">
+                <label htmlFor="admin-pw">Password</label>
+                <input
+                  id="admin-pw"
+                  type="password"
+                  value={passwordInput}
+                  onChange={(e) => setPasswordInput(e.target.value)}
+                  required
+                />
+              </div>
+              {authError && <p className="dashboard-auth-error">{authError}</p>}
+              <button type="submit" className="btn btn-primary" disabled={loading}>
+                {loading ? "Signing in..." : "Unlock Dashboard"}
+              </button>
+            </form>
+          ) : (
+            <>
 
           <dl className="dashboard-stats">
             <div className="dashboard-stat-card">
@@ -262,8 +307,12 @@ export default function MessagesDashboard({
           )}
 
           <p className="dashboard-storage-note">
-            Note: Messages are currently saved in your browser&apos;s local storage on this device. To sync messages from all visitors across any device, connect a cloud database such as Firebase Firestore.
+            {isCloudConnected
+              ? "Connected to Vercel storage — enquiries from all visitors across any device appear here."
+              : "Showing enquiries saved in this browser. On Vercel, add Upstash Redis (KV) in Storage to sync enquiries from all visitors."}
           </p>
+            </>
+          )}
         </div>
       </main>
     </div>

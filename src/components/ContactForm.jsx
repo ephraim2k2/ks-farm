@@ -149,8 +149,7 @@ export default function ContactForm({ selectedInterest, onInterestChange, onMess
     const mailSubject = encodeURIComponent(`New K's Farm Enquiry — ${interest}`);
     const mailUrl = `mailto:Khalitos250@gmail.com?subject=${mailSubject}&body=${waText}`;
 
-    // Save locally to the Messages Dashboard
-    onMessageSaved?.({
+    const localMsg = {
       id: typeof crypto !== "undefined" && crypto.randomUUID ? crypto.randomUUID() : String(Date.now()),
       name: String(name),
       phone: String(phone),
@@ -158,44 +157,45 @@ export default function ContactForm({ selectedInterest, onInterestChange, onMess
       message: String(message),
       status: "new",
       createdAt: new Date().toISOString()
-    });
+    };
 
     setIsSubmitting(true);
     setSubmitState(null);
 
     try {
-      const response = await fetch("https://formsubmit.co/ajax/Khalitos250@gmail.com", {
+      const response = await fetch("/api/messages", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
           Accept: "application/json"
         },
         body: JSON.stringify({
-          _subject: `New K's Farm Enquiry — ${interest}`,
-          _template: "table",
           _honey: data.get("_honey") || "",
-          full_name: name,
-          phone_number: phone,
-          interest,
-          message
+          name: localMsg.name,
+          phone: localMsg.phone,
+          interest: localMsg.interest,
+          message: localMsg.message
         })
       });
 
       const result = await response.json().catch(() => ({}));
-      if (!response.ok || result.success === "false" || result.success === false) {
-        throw new Error(result.message || "Submission failed");
+      if (!response.ok) {
+        throw new Error(result.error || "API unavailable");
       }
 
+      onMessageSaved?.(result.message || localMsg);
       setSubmitState({
         ok: true,
-        text: `Thank you, ${name}. Your enquiry has been saved and sent to K's Farm.`,
+        text: `Thank you, ${name}. Your enquiry has been received by K's Farm.`,
         waUrl,
         mailUrl
       });
     } catch {
+      // Graceful fallback when running locally without Vercel API/database
+      onMessageSaved?.(localMsg);
       setSubmitState({
         ok: false,
-        text: `Thank you, ${name}. Your enquiry is saved in the dashboard — you can also send it directly:`,
+        text: `Thank you, ${name}. Your enquiry is saved locally — you can also send it directly:`,
         waUrl,
         mailUrl
       });
