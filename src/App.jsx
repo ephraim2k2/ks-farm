@@ -73,37 +73,46 @@ function ReasonIcon({ id }) {
   }
 }
 
+function isDashboardRoute() {
+  const path = window.location.pathname.replace(/\/+$/, "");
+  const hash = window.location.hash;
+  return path === "/admin" || path === "/dashboard" || hash === "#admin" || hash === "#dashboard";
+}
+
 export default function App() {
   const lenisRef = useRef(null);
   const [activeSection, setActiveSection] = useState("");
   const [selectedInterest, setSelectedInterest] = useState("");
-  const [view, setView] = useState(() =>
-    window.location.hash === "#dashboard" ? "dashboard" : "site"
-  );
+  const [view, setView] = useState(() => (isDashboardRoute() ? "dashboard" : "site"));
   const [messages, setMessages] = useState(loadMessages);
   const [cloudLoading, setCloudLoading] = useState(false);
   const [isCloudConnected, setIsCloudConnected] = useState(false);
-  const [needsAuth, setNeedsAuth] = useState(false);
-  const [authError, setAuthError] = useState("");
   const [adminPassword, setAdminPassword] = useState(
     () => sessionStorage.getItem(ADMIN_PW_KEY) || ""
   );
+  const [needsAuth, setNeedsAuth] = useState(() => !sessionStorage.getItem(ADMIN_PW_KEY));
+  const [authError, setAuthError] = useState("");
 
   const fetchCloudMessages = async (pw = adminPassword) => {
+    if (!pw) {
+      setNeedsAuth(true);
+      return;
+    }
     setCloudLoading(true);
     setAuthError("");
     try {
       const res = await fetch("/api/messages", {
-        headers: pw ? { "x-admin-password": pw } : {}
+        headers: { "x-admin-password": pw }
       });
       if (res.status === 401) {
         setIsCloudConnected(true);
         setNeedsAuth(true);
-        if (pw) setAuthError("Incorrect password. Please try again.");
+        sessionStorage.removeItem(ADMIN_PW_KEY);
+        setAdminPassword("");
+        setAuthError("Incorrect password (or ADMIN_PASSWORD is not set in Vercel).");
         return;
       }
       if (!res.ok) {
-        // 503 or 404 when running locally without Vercel DB
         setIsCloudConnected(false);
         setNeedsAuth(false);
         return;
@@ -111,15 +120,14 @@ export default function App() {
       const data = await res.json();
       setIsCloudConnected(true);
       setNeedsAuth(false);
-      if (pw) {
-        sessionStorage.setItem(ADMIN_PW_KEY, pw);
-        setAdminPassword(pw);
-      }
+      sessionStorage.setItem(ADMIN_PW_KEY, pw);
+      setAdminPassword(pw);
       if (Array.isArray(data.messages)) {
         setMessages(data.messages);
       }
     } catch {
       setIsCloudConnected(false);
+      setNeedsAuth(false);
     } finally {
       setCloudLoading(false);
     }
@@ -140,11 +148,15 @@ export default function App() {
   }, [messages]);
 
   useEffect(() => {
-    const onHashChange = () => {
-      setView(window.location.hash === "#dashboard" ? "dashboard" : "site");
+    const syncRoute = () => {
+      setView(isDashboardRoute() ? "dashboard" : "site");
     };
-    window.addEventListener("hashchange", onHashChange);
-    return () => window.removeEventListener("hashchange", onHashChange);
+    window.addEventListener("hashchange", syncRoute);
+    window.addEventListener("popstate", syncRoute);
+    return () => {
+      window.removeEventListener("hashchange", syncRoute);
+      window.removeEventListener("popstate", syncRoute);
+    };
   }, []);
 
   useEffect(() => {
@@ -255,16 +267,8 @@ export default function App() {
     return () => mm.revert();
   }, [view]);
 
-  const openDashboard = () => {
-    window.location.hash = "dashboard";
-    setView("dashboard");
-    window.scrollTo({ top: 0 });
-  };
-
   const backToSite = () => {
-    if (window.location.hash === "#dashboard") {
-      history.replaceState(null, "", window.location.pathname + window.location.search);
-    }
+    history.replaceState(null, "", "/");
     setView("site");
     window.scrollTo({ top: 0 });
   };
@@ -314,8 +318,6 @@ export default function App() {
       }).catch(() => {});
     }
   };
-
-  const unreadCount = messages.filter((m) => m.status === "new").length;
 
   const handleNavigate = (e, href) => {
     if (!href || !href.startsWith("#")) return;
@@ -605,7 +607,6 @@ export default function App() {
                 selectedInterest={selectedInterest}
                 onInterestChange={setSelectedInterest}
                 onMessageSaved={handleSaveMessage}
-                onOpenDashboard={openDashboard}
               />
             </div>
           </div>
@@ -632,8 +633,6 @@ export default function App() {
       <Footer
         onNavigate={handleNavigate}
         onSelectInterest={handleSelectInterest}
-        onOpenDashboard={openDashboard}
-        unreadCount={unreadCount}
       />
     </>
   );

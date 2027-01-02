@@ -39,7 +39,7 @@ async function writeMessages(config, messages) {
 
 function isAuthorized(req) {
   const expected = process.env.ADMIN_PASSWORD;
-  if (!expected) return true;
+  if (!expected) return false;
   const provided = req.headers["x-admin-password"];
   return typeof provided === "string" && provided === expected;
 }

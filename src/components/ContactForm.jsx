@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { INTEREST_OPTIONS } from "../data/farmData";
 
-export default function ContactForm({ selectedInterest, onInterestChange, onMessageSaved, onOpenDashboard }) {
+export default function ContactForm({ selectedInterest, onInterestChange, onMessageSaved }) {
   const formRef = useRef(null);
   const announcerRef = useRef(null);
   const flaggedRef = useRef(new WeakSet());
@@ -348,14 +348,7 @@ export default function ContactForm({ selectedInterest, onInterestChange, onMess
                 </a>
               </>
             )}
-            {onOpenDashboard && (
-              <>
-                {" "}·{" "}
-                <button type="button" className="status-link-btn" onClick={onOpenDashboard}>
-                  View in Dashboard
-                </button>
-              </>
-            )}
+            .
           </div>
         )}
       </form>
