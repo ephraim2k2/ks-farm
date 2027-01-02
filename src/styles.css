@@ -1286,3 +1286,239 @@ p:last-child {
 .footer-copy {
   margin: 0;
 }
+
+/* ==========================================================================
+   Messages Dashboard
+   ========================================================================== */
+.status-link-btn {
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  font-weight: 600;
+  color: var(--green-ink);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.dashboard-shell {
+  min-block-size: 100dvh;
+  background-color: var(--bg-soft);
+}
+
+.dashboard-main {
+  padding-block: clamp(2rem, 4vw, 3.25rem);
+}
+
+.dashboard-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.25rem;
+  margin-block-end: 2rem;
+}
+
+.dashboard-subtitle {
+  margin: 0.4rem 0 0;
+  color: var(--ink-secondary);
+}
+
+.dashboard-top-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+
+.dashboard-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 175px), 1fr));
+  gap: 1rem;
+  margin: 0 0 1.75rem;
+}
+
+.dashboard-stat-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 1.15rem 1.35rem;
+}
+
+.dashboard-stat-card dt {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--ink-secondary);
+}
+
+.dashboard-stat-card dd {
+  margin: 0.25rem 0 0;
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 500;
+  color: var(--green-ink);
+  line-height: 1.1;
+}
+
+.dashboard-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-block-end: 1.5rem;
+}
+
+.dashboard-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.dashboard-filter-btn {
+  min-block-size: 40px;
+  padding: 0.4rem 0.95rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-surface);
+  color: var(--ink-secondary);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.dashboard-filter-btn.is-active {
+  background-color: var(--green);
+  border-color: var(--green);
+  color: #ffffff;
+}
+
+.dashboard-search {
+  flex: 1 1 240px;
+  max-inline-size: 22rem;
+}
+
+.dashboard-search input {
+  inline-size: 100%;
+  min-block-size: 42px;
+  padding: 0.5rem 0.85rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--bg-surface);
+  font: inherit;
+  font-size: max(1rem, 0.95rem);
+  color: var(--ink-primary);
+}
+
+.dashboard-empty {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 3rem 1.5rem;
+  text-align: center;
+}
+
+.dashboard-empty h2 {
+  font-size: 1.45rem;
+  margin-block-end: 0.5rem;
+}
+
+.dashboard-empty p {
+  color: var(--ink-secondary);
+  margin-block-end: 1.25rem;
+}
+
+.dashboard-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 1rem;
+}
+
+.message-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 1.35rem 1.5rem;
+}
+
+.message-card.status-new {
+  border-inline-start: 4px solid var(--green);
+}
+
+.message-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+  margin-block-end: 0.85rem;
+}
+
+.message-card-head h3 {
+  font-size: 1.15rem;
+  margin-block-end: 0.2rem;
+}
+
+.message-meta {
+  font-size: 0.875rem;
+  color: var(--ink-secondary);
+  margin: 0;
+}
+
+.message-meta a {
+  color: var(--green-ink);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.message-meta a:hover {
+  text-decoration: underline;
+}
+
+.status-select {
+  min-block-size: 38px;
+  padding: 0.35rem 0.75rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background-color: var(--bg-soft);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--ink-primary);
+}
+
+.message-body {
+  color: var(--ink-primary);
+  white-space: pre-wrap;
+  margin-block-end: 1.1rem;
+}
+
+.message-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.btn-sm {
+  min-block-size: 38px;
+  padding: 0.45rem 0.95rem;
+  font-size: 0.875rem;
+}
+
+.btn-danger-outline {
+  background-color: transparent;
+  color: var(--error);
+  border-color: rgb(197 48 48 / 0.35);
+}
+
+.btn-danger-outline:hover {
+  background-color: var(--error-bg);
+}
+
+.dashboard-storage-note {
+  margin-block-start: 1.75rem;
+  font-size: 0.85rem;
+  color: var(--ink-secondary);
+}

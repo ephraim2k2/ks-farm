@@ -1,4 +1,4 @@
-export default function Footer({ onNavigate, onSelectInterest }) {
+export default function Footer({ onNavigate, onSelectInterest, onOpenDashboard, unreadCount = 0 }) {
   return (
     <footer className="site-footer">
       <div className="container">
@@ -32,6 +32,17 @@ export default function Footer({ onNavigate, onSelectInterest }) {
               <li><a href="#services" onClick={(e) => onNavigate?.(e, "#services")}>Our Services</a></li>
               <li><a href="#why-us" onClick={(e) => onNavigate?.(e, "#why-us")}>Why Choose Us</a></li>
               <li><a href="#contact" onClick={(e) => onNavigate?.(e, "#contact")}>Contact Us</a></li>
+              <li>
+                <a
+                  href="#dashboard"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onOpenDashboard?.();
+                  }}
+                >
+                  Messages Dashboard{unreadCount > 0 ? ` (${unreadCount})` : ""}
+                </a>
+              </li>
             </ul>
           </nav>
 

@@ -8,12 +8,24 @@ import HeroCarousel from "./components/HeroCarousel";
 import LivestockTabs from "./components/LivestockTabs";
 import ContactForm from "./components/ContactForm";
 import Footer from "./components/Footer";
+import MessagesDashboard from "./components/MessagesDashboard";
 import {
   CONSULTANCY_ITEMS,
   PARTNERSHIP_ITEMS,
   REASONS,
   SERVICES
 } from "./data/farmData";
+
+const STORAGE_KEY = "ks_farm_messages";
+
+function loadMessages() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? JSON.parse(raw) : [];
+  } catch {
+    return [];
+  }
+}
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -64,8 +76,30 @@ export default function App() {
   const lenisRef = useRef(null);
   const [activeSection, setActiveSection] = useState("");
   const [selectedInterest, setSelectedInterest] = useState("");
+  const [view, setView] = useState(() =>
+    window.location.hash === "#dashboard" ? "dashboard" : "site"
+  );
+  const [messages, setMessages] = useState(loadMessages);
 
   useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(messages));
+    } catch {
+      // ignore storage quota errors
+    }
+  }, [messages]);
+
+  useEffect(() => {
+    const onHashChange = () => {
+      setView(window.location.hash === "#dashboard" ? "dashboard" : "site");
+    };
+    window.addEventListener("hashchange", onHashChange);
+    return () => window.removeEventListener("hashchange", onHashChange);
+  }, []);
+
+  useEffect(() => {
+    if (view !== "site") return;
+
     const mm = gsap.matchMedia();
 
     mm.add("(prefers-reduced-motion: no-preference)", () => {
@@ -169,7 +203,39 @@ export default function App() {
     });
 
     return () => mm.revert();
-  }, []);
+  }, [view]);
+
+  const openDashboard = () => {
+    window.location.hash = "dashboard";
+    setView("dashboard");
+    window.scrollTo({ top: 0 });
+  };
+
+  const backToSite = () => {
+    if (window.location.hash === "#dashboard") {
+      history.replaceState(null, "", window.location.pathname + window.location.search);
+    }
+    setView("site");
+    window.scrollTo({ top: 0 });
+  };
+
+  const handleSaveMessage = (newMsg) => {
+    setMessages((prev) => [newMsg, ...prev]);
+  };
+
+  const handleUpdateStatus = (id, status) => {
+    setMessages((prev) => prev.map((m) => (m.id === id ? { ...m, status } : m)));
+  };
+
+  const handleDeleteMessage = (id) => {
+    setMessages((prev) => prev.filter((m) => m.id !== id));
+  };
+
+  const handleClearAll = () => {
+    setMessages([]);
+  };
+
+  const unreadCount = messages.filter((m) => m.status === "new").length;
 
   const handleNavigate = (e, href) => {
     if (!href || !href.startsWith("#")) return;
@@ -188,6 +254,18 @@ export default function App() {
     setSelectedInterest(interestValue);
     handleNavigate(e, href);
   };
+
+  if (view === "dashboard") {
+    return (
+      <MessagesDashboard
+        messages={messages}
+        onUpdateStatus={handleUpdateStatus}
+        onDeleteMessage={handleDeleteMessage}
+        onClearAll={handleClearAll}
+        onBackToSite={backToSite}
+      />
+    );
+  }
 
   return (
     <>
@@ -440,6 +518,8 @@ export default function App() {
               <ContactForm
                 selectedInterest={selectedInterest}
                 onInterestChange={setSelectedInterest}
+                onMessageSaved={handleSaveMessage}
+                onOpenDashboard={openDashboard}
               />
             </div>
           </div>
@@ -463,7 +543,12 @@ export default function App() {
         </section>
       </main>
 
-      <Footer onNavigate={handleNavigate} onSelectInterest={handleSelectInterest} />
+      <Footer
+        onNavigate={handleNavigate}
+        onSelectInterest={handleSelectInterest}
+        onOpenDashboard={openDashboard}
+        unreadCount={unreadCount}
+      />
     </>
   );
 }

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { INTEREST_OPTIONS } from "../data/farmData";
 
-export default function ContactForm({ selectedInterest, onInterestChange }) {
+export default function ContactForm({ selectedInterest, onInterestChange, onMessageSaved, onOpenDashboard }) {
   const formRef = useRef(null);
   const announcerRef = useRef(null);
   const flaggedRef = useRef(new WeakSet());
@@ -149,6 +149,17 @@ export default function ContactForm({ selectedInterest, onInterestChange }) {
     const mailSubject = encodeURIComponent(`New K's Farm Enquiry — ${interest}`);
     const mailUrl = `mailto:Khalitos250@gmail.com?subject=${mailSubject}&body=${waText}`;
 
+    // Save locally to the Messages Dashboard
+    onMessageSaved?.({
+      id: typeof crypto !== "undefined" && crypto.randomUUID ? crypto.randomUUID() : String(Date.now()),
+      name: String(name),
+      phone: String(phone),
+      interest: String(interest),
+      message: String(message),
+      status: "new",
+      createdAt: new Date().toISOString()
+    });
+
     setIsSubmitting(true);
     setSubmitState(null);
 
@@ -177,11 +188,18 @@ export default function ContactForm({ selectedInterest, onInterestChange }) {
 
       setSubmitState({
         ok: true,
-        text: `Thank you, ${name}. Your enquiry has been sent to K's Farm.`,
+        text: `Thank you, ${name}. Your enquiry has been saved and sent to K's Farm.`,
         waUrl,
         mailUrl
       });
-
+    } catch {
+      setSubmitState({
+        ok: false,
+        text: `Thank you, ${name}. Your enquiry is saved in the dashboard — you can also send it directly:`,
+        waUrl,
+        mailUrl
+      });
+    } finally {
       form.reset();
       onInterestChange?.("");
       setTimeout(() => {
@@ -192,14 +210,6 @@ export default function ContactForm({ selectedInterest, onInterestChange }) {
           }
         });
       });
-    } catch {
-      setSubmitState({
-        ok: false,
-        text: `Thank you, ${name}. Choose how you'd like to send your enquiry:`,
-        waUrl,
-        mailUrl
-      });
-    } finally {
       setIsSubmitting(false);
     }
   };
@@ -332,13 +342,20 @@ export default function ContactForm({ selectedInterest, onInterestChange }) {
             </a>
             {!submitState.ok && (
               <>
-                {" "}or{" "}
+                {" "}·{" "}
                 <a href={submitState.mailUrl}>
                   Send via Email (Khalitos250@gmail.com)
                 </a>
               </>
             )}
-            .
+            {onOpenDashboard && (
+              <>
+                {" "}·{" "}
+                <button type="button" className="status-link-btn" onClick={onOpenDashboard}>
+                  View in Dashboard
+                </button>
+              </>
+            )}
           </div>
         )}
       </form>
