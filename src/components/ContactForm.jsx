@@ -336,19 +336,20 @@ export default function ContactForm({ selectedInterest, onInterestChange, onMess
 
         {submitState && (
           <div id="form-status" className="form-status" role="status" aria-live="polite">
-            {submitState.text}{" "}
-            <a href={submitState.waUrl} target="_blank" rel="noopener noreferrer">
-              Send on WhatsApp (+234 901 542 3056)
-            </a>
+            {submitState.text}
             {!submitState.ok && (
               <>
-                {" "}·{" "}
+                {" "}
+                <a href={submitState.waUrl} target="_blank" rel="noopener noreferrer">
+                  Send on WhatsApp (+234 901 542 3056)
+                </a>
+                {" · "}
                 <a href={submitState.mailUrl}>
                   Send via Email (Khalitos250@gmail.com)
                 </a>
+                .
               </>
             )}
-            .
           </div>
         )}
       </form>
